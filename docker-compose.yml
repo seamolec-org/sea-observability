@@ -76,8 +76,13 @@ services:
     privileged: true
     ports:
       - "9090:9090"
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=7d"
+
     volumes:
-      - "/opt/sea-observability/ec2-target/prometheus:/etc/prometheus"
+      - "/opt/sea-observability/prometheus:/etc/prometheus"
       - "prometheus:/prometheus"
     deploy:
       resources:
@@ -96,7 +101,7 @@ services:
     ports:
       - "9115:9115"
     volumes:
-      - "/opt/sea-observability/ec2-target/blackbox:/config"
+      - "/opt/sea-observability/blackbox:/config"
     command:
       - "--config.file=/config/blackbox.yml"
     deploy:
@@ -114,7 +119,7 @@ services:
     ports:
       - "9093:9093"
     volumes:
-      - "/opt/sea-observability/ec2-target/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml"
+      - "/opt/sea-observability/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml"
       - "alertmanager:/alertmanager"
     deploy:
       resources:
@@ -143,12 +148,13 @@ services:
     container_name: loki
     privileged: true
     restart: unless-stopped
+    user: root
     ports:
       - '3100:3100'
     command: -config.file=/etc/loki/loki-config.yaml
     volumes:
-      - /opt/sea-observability/ec2-target/loki:/etc/loki
-      - loki:/tmp
+      - /opt/sea-observability/loki:/etc/loki
+      - /opt/sea-observability/loki/loki-data:/loki
     deploy:
       resources:
         limits:
@@ -164,7 +170,7 @@ services:
       - -config.file=/etc/promtail/promtail-config.yaml
       - -config.expand-env=true
     volumes:
-      - /opt/sea-observability/ec2-target/promtail:/etc/promtail
+      - /opt/sea-observability/promtail:/etc/promtail
       - /var/log:/var/log
       - /var/log/journal:/var/log/journal:ro
       - /run/log/journal:/run/log/journal:ro
@@ -197,15 +203,15 @@ services:
           memory: 256M
         reservations:
           memory: 128M
-  #snmp-exporter:
-    #image: prom/snmp-exporter:latest
-    #container_name: snmp-exporter
-    #restart: unless-stopped
-    #ports:
-      #- "9116:9116"
-    #command: "--config.file=/etc/snmp_exporter/snmp.yml"
-    #volumes:
-      #- /opt/sea-observability/ec2-target/snmp_exporter/snmp.yml:/etc/snmp_exporter/snmp.yml:ro
+  snmp-exporter:
+    image: prom/snmp-exporter:latest
+    container_name: snmp-exporter
+    restart: unless-stopped
+    ports:
+      - "9116:9116"
+    command: "--config.file=/etc/snmp_exporter/snmp.yml"
+    volumes:
+      - /opt/sea-observability/snmp_exporter/snmp.yml:/etc/snmp_exporter/snmp.yml:ro
 
 volumes:
   grafana: {}

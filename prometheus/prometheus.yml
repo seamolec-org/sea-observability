@@ -75,10 +75,71 @@ scrape_configs:
     static_configs:
       - targets:
           #- "https://seamolec.org/"
-          - "https://maganghub.kemnaker.go.id"
-          - "https://siapkerja.kemnaker.go.id/app/home"
+          #- "https://maganghub.kemnaker.go.id"
+          #- "https://siapkerja.kemnaker.go.id/app/home"
         #labels:
          # vlan: "internet"
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: "172.16.0.182:9115"
+
+  - job_name: "blackbox-ap"
+    metrics_path: /probe
+    params:
+      module: [ping]
+    static_configs:
+      -  targets:
+           - "192.168.15.99"
+         labels:
+           ap: "UAP-R.KELAS_LT1"
+           location: "Discovery Room"
+           probe_type: "ping"
+      - targets:
+          - "192.168.15.36"
+        labels:
+          ap: "UAP-R.KELAS_LT2"
+          location: "Learning Node lt2"
+          probe_type: "ping"
+      - targets:
+          - "192.168.51.248"
+        labels:
+          ap: "UAP-SAMPING_TANGGA_LT2"
+          location: "Tangga Lt2"
+          probe_type: "ping"
+      - targets:
+          - "192.168.51.241"
+        labels:
+          ap: "UAP-R.STAFF_LT2_TENGAH"
+          location: "Tengah Ruangan OPSHUB"
+          probe_type: "ping"
+      - targets:
+          - "192.168.50.253"
+        labels:
+          ap: "UAP-R.STAFF_LT2_POJOK"
+          location: "Pojok Ruangan Atas Kulkas"
+          probe_type: "ping"
+      - targets:
+          - "192.168.30.73"
+        labels:
+          ap: "UAP-R.ADMIN_LT3"
+          location: "Ruang Admin"
+          probe_type: "ping"
+      - targets:
+          - "192.168.35.252"
+        labels:
+          ap: "UAP-R.CONFERENCE_PRIMARY"
+          location: "Ruang ODL dekat Pintu Masuk"
+          probe_type: "ping"
+      - targets:
+          - "192.168.35.143"
+        labels:
+          ap: "UAP-R.CONFERENCE_SECONDARY"
+          location: "Ruang ODL dekat pintu Gudang"
+          probe_type: "ping"
     relabel_configs:
       - source_labels: [__address__]
         target_label: __param_target
@@ -92,7 +153,7 @@ scrape_configs:
     params:
        module: [ping]
     static_configs:
-      # Contoh gateway IP per VLAN — ganti sesuai lingkungan Anda
+      # gateway IP per VLAN 
       - targets:
           - "192.168.10.254"
         labels:
@@ -220,7 +281,66 @@ scrape_configs:
         target_label: instance
       - target_label: __address__
         replacement: 172.16.0.182:9116
+  relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: "172.16.0.182:9115"
+  - job_name: 'snmp-unify'
+    scrape_interval: 2m
+    scrape_timeout: 90s
+    metrics_path: /snmp
+    params:
+      auth: [public_v2]
+      module: [ubiquiti_unifi]
+    static_configs:
+      - targets: ["192.168.15.99"]
+        labels:
+          ap: "UAP_R.KELAS_LT1"
+          location: "Discovery Room LT 1"
+    ##############################################
+      - targets: ["192.168.15.36"]
+        labels:
+          ap: "UAP_R.KELAS_LT2"
+          location: "Learning Node LT 2"
+      - targets: ["192.168.51.248"]
+        labels:
+          ap: "UAP_SAMPING TANGGA LT2"
+          location: "Tangga LT 2"
+      - targets: ["192.168.51.241"]
+        labels:
+          ap: "UAP_R.STAFF_LT2_TENGAH"
+          location: "Tengah Ruangan OPSHUB"
+      - targets: ["192.168.50.253"]
+        labels:
+          ap: "UAP_R.STAFF_LT2_POJOK"
+          location: "Pojok Ruangan OPSHUB Atas Kulkas"
+      - targets: ["192.168.30.73"]
+        labels:
+          ap: "UAP_R.ADMIN_LT3"
+          location: "Ruang Admin"
+      - targets: ["192.168.35.252"]
+        labels:
+          ap: "UAP_R.CONFERENCE_PRIMARY"
+          location: "Ruang ODL dekat Pintu Masuk"
+      - targets: ["192.168.35.143"]
+        labels:
+          ap: "UAP_R.CONFERENCE_SECONDARY"
+          location: "Ruang ODL dekat pintu Gudang"
+      - targets: ["192.168.51.1"]
+        labels:
+          ap: "UAP_R.LIBRARY LT1"
+          location: "Knowledge Hub / Library"
 
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: "172.16.0.182:9116"
  # Global exporter-level metrics
   #- job_name: 'snmp_exporter'
     #static_configs:
